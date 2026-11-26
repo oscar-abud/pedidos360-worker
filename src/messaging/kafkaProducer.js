@@ -1,5 +1,6 @@
 import { getProducer } from "./kafkaConnection.js";
 import { HEADERS, ORIGEN, TOPICS } from "../config/kafka.js";
+import { serializarClave, serializarValor } from "./serialization.js";
 
 // Productor del worker. Publica dos cosas:
 //   - las métricas que calcula el consumidor de analítica
@@ -8,8 +9,6 @@ import { HEADERS, ORIGEN, TOPICS } from "../config/kafka.js";
 // A diferencia del productor del back, aquí los envíos SÍ importan: si no se
 // puede escribir en el DLT, el listener no hace commit y el mensaje se vuelve
 // a entregar. Por eso estas funciones lanzan en vez de tragarse el error.
-
-const serializar = (valor) => Buffer.from(JSON.stringify(valor), "utf8");
 
 // Publica el acumulado de un producto en el tópico compactado de métricas.
 // La key es el productoId: Kafka conserva solo el último mensaje de cada key,
@@ -23,8 +22,8 @@ export async function publicarMetrica(metrica) {
     compression: 1, // GZIP
     messages: [
       {
-        key: metrica.productoId,
-        value: serializar(metrica),
+        key: serializarClave(metrica.productoId),
+        value: serializarValor(metrica),
         headers: {
           [HEADERS.TIPO]: "metrica.venta.actualizada",
           [HEADERS.ORIGEN]: ORIGEN,

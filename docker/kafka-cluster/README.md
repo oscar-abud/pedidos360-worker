@@ -79,8 +79,13 @@ Kafka elige un nuevo líder para las particiones que lideraba el nodo caído.
 
 ```bash
 docker compose stop kafka2    # el flujo sigue funcionando
-docker compose start kafka2   # el ISR vuelve a 3 en segundos
+docker compose up -d          # el ISR vuelve a 3 en segundos
 ```
+
+Para volver a levantar todo usa siempre `docker compose up -d`, no
+`docker compose start`: `start` arranca los contenedores sin esperar a que sus
+dependencias estén *healthy*, así que Kafka-UI puede abortar si los brokers
+tardan unos segundos de más.
 
 Si cayeran dos brokers a la vez, las escrituras se rechazarían (no habría forma de cumplir
 `min.insync.replicas=2`) en lugar de aceptarlas y perderlas en silencio.

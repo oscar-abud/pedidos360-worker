@@ -4,6 +4,7 @@ import { CONSUMER, MOTIVOS_DLT, RETRY_POLICY, TOPICS } from "../config/kafka.js"
 import { NonRetryableError } from "./errors.js";
 import { parseEvento } from "../events/eventSchemas.js";
 import * as KafkaProducer from "./kafkaProducer.js";
+import { deserializarValor } from "./serialization.js";
 
 // Equivalente a @KafkaListener de Spring y hermano de listener.js (RabbitMQ).
 // Cada consumidor de dominio solo implementa su handler (lógica de negocio);
@@ -38,7 +39,7 @@ async function esperarConHeartbeat(ms, heartbeat) {
 function deserializar(message, validar) {
   let crudo;
   try {
-    crudo = JSON.parse(message.value.toString());
+    crudo = deserializarValor(message.value);
   } catch {
     throw new NonRetryableError("El mensaje no es JSON válido");
   }
