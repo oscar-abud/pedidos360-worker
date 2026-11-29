@@ -42,7 +42,10 @@ x-kafka-env: &kafka-env
   KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 3000
 
   KAFKA_LOG_RETENTION_HOURS: 168
-  KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+  # Ajustable por .env: 512m en local, 384m en una EC2 de 4 GB.
+  # Xms=Xmx a proposito: una sola variable, sin combinaciones invalidas, y la
+  # JVM no pierde tiempo redimensionando el heap.
+  KAFKA_HEAP_OPTS: -Xms${KAFKA_MAX_HEAP:-512m} -Xmx${KAFKA_MAX_HEAP:-512m}
 
 x-kafka-broker: &kafka-broker
   image: confluentinc/cp-kafka:7.9.11
@@ -50,7 +53,7 @@ x-kafka-broker: &kafka-broker
   depends_on:
     zookeeper:
       condition: service_healthy
-  mem_limit: 900m
+  mem_limit: ${KAFKA_MEM_LIMIT:-900m}
   healthcheck:
     test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:29092"]
     interval: 15s
@@ -75,8 +78,8 @@ services:
       # ZOOKEEPER_4LW_COMMANDS_WHITELIST (su nombre empieza con dígito), así
       # que la propiedad se pasa directamente a la JVM.
       KAFKA_OPTS: -Dzookeeper.4lw.commands.whitelist=ruok,srvr,stat
-      ZOOKEEPER_HEAP_OPTS: -Xms128m -Xmx256m
-    mem_limit: 400m
+      ZOOKEEPER_HEAP_OPTS: -Xms${ZK_MAX_HEAP:-256m} -Xmx${ZK_MAX_HEAP:-256m}
+    mem_limit: ${ZK_MEM_LIMIT:-400m}
     # Solo se publica para diagnóstico; en el Security Group de AWS este
     # puerto NO debe abrirse a internet.
     ports:
@@ -158,7 +161,7 @@ services:
       AUTH_TYPE: LOGIN_FORM
       SPRING_SECURITY_USER_NAME: ${KAFKA_UI_USER}
       SPRING_SECURITY_USER_PASSWORD: ${KAFKA_UI_PASSWORD}
-    mem_limit: 600m
+    mem_limit: ${UI_MEM_LIMIT:-600m}
 
 volumes:
   zookeeper_data:
