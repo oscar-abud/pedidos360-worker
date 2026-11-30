@@ -1,0 +1,13 @@
+# El .env es lo importante de esta lista: sin esta línea, las credenciales de
+# Supabase y RabbitMQ quedarían horneadas dentro de la imagen.
+.env
+.env.*
+
+node_modules
+.git
+.gitignore
+*.log
+
+# El clúster de Kafka no forma parte de la imagen del worker: se levanta aparte.
+docker
+README.md
